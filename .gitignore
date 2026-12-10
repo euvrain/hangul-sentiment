@@ -1,0 +1,21 @@
+# Data is downloaded by src/data.py, models are large
+data/
+models/
+*.safetensors
+*.bin
+
+# Secrets (Hugging Face token lives in Colab Secrets or .env, never in git)
+.env
+*.token
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+
+# Full error dumps are large; the 50-row *_error_sample.csv files are committed
+results/*_errors.csv

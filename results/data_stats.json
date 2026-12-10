@@ -1,0 +1,13 @@
+{
+  "raw_train": 150000,
+  "raw_test": 50000,
+  "empty_removed_train": 5,
+  "empty_removed_test": 3,
+  "duplicates_removed_train": 3813,
+  "train": 131563,
+  "val": 14619,
+  "test": 49997,
+  "positive_rate_train": 0.4983,
+  "positive_rate_test": 0.5035,
+  "median_chars_train": 27
+}
