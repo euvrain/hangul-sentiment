@@ -1,0 +1,42 @@
+{
+  "model": "klue/roberta-base",
+  "test": {
+    "accuracy": 0.9088,
+    "f1": 0.9113,
+    "precision": 0.8929,
+    "recall": 0.9304,
+    "confusion_matrix": [
+      [
+        22018,
+        2808
+      ],
+      [
+        1753,
+        23418
+      ]
+    ]
+  },
+  "ms_per_review_batch1": 8.55,
+  "reviews_per_second_batched": 874.4,
+  "device": "Tesla T4",
+  "params_millions": 110.6,
+  "train": {
+    "model": "klue/roberta-base",
+    "epochs_run": 3.0,
+    "best_checkpoint": "/content/hangul-sentiment/models/roberta-base/checkpoints/checkpoint-4112",
+    "val_accuracy": 0.9106,
+    "val_f1": 0.9123,
+    "train_minutes": 25.4,
+    "gpu": "Tesla T4",
+    "hyperparameters": {
+      "model": "klue/roberta-base",
+      "epochs": 3,
+      "lr": 2e-05,
+      "batch_size": 64,
+      "max_len": 128,
+      "warmup_ratio": 0.1,
+      "seed": 42,
+      "limit": null
+    }
+  }
+}
