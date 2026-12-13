@@ -10,9 +10,13 @@ Test set: 49,997 NSMC reviews. 테스트 세트: NSMC 리뷰 49,997개.
 
 | Model | Accuracy | F1 | ms / review (batch 1) | Device |
 | --- | --- | --- | --- | --- |
-| TF-IDF (char 1-3) + logistic regression | 0.871 | 0.871 | 0.45 | CPU |
-| klue/bert-base | _pending_ | _pending_ | _pending_ | T4 |
-| klue/roberta-base | _pending_ | _pending_ | _pending_ | T4 |
+| TF-IDF (char 1-3) + logistic regression | 0.871 | 0.871 | 0.87 | CPU |
+| klue/bert-base | 0.905 | 0.907 | 8.6 | T4 |
+| **klue/roberta-base** | **0.909** | **0.911** | 8.6 | T4 |
+
+KLUE-RoBERTa cuts the baseline's errors by about 30% (6,472 → 4,561 wrong out of 49,997). Both transformers trained for 3 epochs in about 25 minutes each on a Colab T4. RoBERTa has higher recall (0.930) than precision (0.893), so its most common mistake is calling a negative review positive.
+
+KLUE-RoBERTa는 기준 모델의 오류를 약 30% 줄였어요(49,997개 중 6,472개 → 4,561개). 두 트랜스포머 모두 Colab T4에서 3에포크, 각각 약 25분 걸렸어요. RoBERTa는 재현율(0.930)이 정밀도(0.893)보다 높아서, 가장 흔한 실수는 부정 리뷰를 긍정으로 분류하는 거예요.
 
 Full table with precision, recall, parameters and training time: [`results/comparison.md`](results/comparison.md).
 
