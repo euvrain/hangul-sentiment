@@ -42,17 +42,24 @@ Cleaning (`src/data.py`):
 
 ## Error analysis · 오류 분석
 
-_To fill in after training: read the 50 sampled errors in `results/roberta-base_error_sample.csv`, label each one, then summarize the categories here._
+50 randomly sampled KLUE-RoBERTa test errors (seed 42), each read and categorized by hand. Full list with English notes: [`results/roberta-base_error_sample.csv`](results/roberta-base_error_sample.csv).
 
-_학습 후 작성: `results/roberta-base_error_sample.csv`의 오류 50개를 읽고 하나씩 분류한 다음 여기에 정리하기._
+KLUE-RoBERTa 테스트 오류 50개를 무작위로 뽑아(시드 42) 하나씩 읽고 직접 분류했어요.
 
 | Category | Count / 50 | Example |
 | --- | --- | --- |
-| Sarcasm · 반어/비꼼 | | |
-| Mixed sentiment (…지만) · 섞인 감정 | | |
-| Slang / jamo only (ㅋㅋ, ㅠㅠ) · 신조어/자모 | | |
-| Label noise · 라벨 오류 | | |
-| Needs context · 맥락 필요 | | |
+| No sentiment · 감정 없음 | 10 | `.............`, `병건아` (just a name) |
+| Needs context · 맥락 필요 | 10 | `안구에 쓰나미가 몰아친다.` ("a tsunami in my eyes" = cried a lot) |
+| Mixed sentiment · 섞인 감정 | 8 | `다좋은데 내용이 평이함` ("all good, but the plot is plain") |
+| Label noise · 라벨 오류 | 7 | `배우 활용이 아깝네요 ㅠ` ("what a waste of the actors"), labeled positive |
+| Off topic · 주제 이탈 | 7 | `아싸 1등이다 ㅋㅋㅋ` ("yay, first comment") |
+| Slang · 신조어/구어체 | 5 | `진짜 연기 대~~~~박`, `왕식상` |
+| Sarcasm · 반어 | 2 | `다세포소녀가 이렇게 재밌을줄이야` ("who knew it would be THIS fun") |
+| Negation · 부정 표현 | 1 | `보고 또 봐도 안지겨운` ("never gets boring") |
+
+**What this shows.** About half of the remaining errors (24 of 50) are not really model mistakes: the review has no opinion, is about something other than the movie, or carries the wrong label. NSMC labels come from star ratings, and Naver required at least 10 characters, so some reviews are filler (`짱10자이다디디ㅏㅇㅇ`). The real failures (16 of 50) are mixed reviews, informal slang, and sarcasm, plus 10 that need outside context. These are the hard parts of Korean review text, and the reason a model pretrained on informal comments (KcELECTRA) is the natural next experiment.
+
+**정리.** 남은 오류의 약 절반(50개 중 24개)은 사실 모델의 실수가 아니에요. 의견이 없거나, 영화와 상관없거나, 라벨이 틀렸어요. NSMC 라벨은 별점에서 왔고 네이버는 최소 10자를 요구해서, 글자 수를 채우려는 리뷰도 있어요. 진짜 실패(50개 중 16개)는 섞인 감정, 신조어, 반어이고, 10개는 외부 맥락이 필요해요. 한국어 리뷰에서 가장 어려운 부분이라서, 구어체 댓글로 사전 학습한 KcELECTRA가 자연스러운 다음 실험이에요.
 
 ## Run it · 실행 방법
 
