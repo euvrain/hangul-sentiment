@@ -1,5 +1,7 @@
 # hangul-sentiment · 한국어 영화 리뷰 감성 분석
 
+**Fine-tuned KLUE-RoBERTa reaches 0.909 accuracy and 0.911 F1 on 49,997 Korean movie reviews, up from 0.871 for a TF-IDF baseline, with a hand-labeled analysis of the errors that remain.**
+
 Fine-tuning Korean transformers (KLUE-RoBERTa, KLUE-BERT) to classify Naver movie reviews as positive or negative, compared against a TF-IDF baseline, with an error analysis of where the models still fail.
 
 한국어 트랜스포머 모델(KLUE-RoBERTa, KLUE-BERT)을 파인튜닝해서 네이버 영화 리뷰를 긍정/부정으로 분류하고, TF-IDF 기준 모델과 비교하고, 모델이 아직 틀리는 부분을 오류 분석으로 정리한 프로젝트입니다.
@@ -18,7 +20,13 @@ KLUE-RoBERTa cuts the baseline's errors by about 30% (6,472 → 4,561 wrong out 
 
 KLUE-RoBERTa는 기준 모델의 오류를 약 30% 줄였어요(49,997개 중 6,472개 → 4,561개). 두 트랜스포머 모두 Colab T4에서 3에포크, 각각 약 25분 걸렸어요. RoBERTa는 재현율(0.930)이 정밀도(0.893)보다 높아서, 가장 흔한 실수는 부정 리뷰를 긍정으로 분류하는 거예요.
 
-Full table with precision, recall, parameters and training time: [`results/comparison.md`](results/comparison.md).
+Full table with precision, recall, parameters and training time: [`results/comparison.md`](results/comparison.md). Model details and limitations: [`MODEL_CARD.md`](MODEL_CARD.md).
+
+**How these were validated.** Each transformer was scored once on the official NSMC test set, using the checkpoint with the best validation F1 (validation F1: RoBERTa 0.912, BERT 0.907). The numbers come from `results/*.json`, written by `src/evaluate.py` in the Colab run. I reran the baseline in December 2026 with scikit-learn 1.9.1 and got the same accuracy and F1 (0.871), with 6,452 errors instead of 6,472. The committed `results/baseline.json` is the original run. The fine-tuning was not rerun because it needs a GPU.
+
+**Hugging Face model:** TODO: not uploaded yet. The last cell of `notebooks/colab_finetune.ipynb` pushes the model to `euvrain/klue-roberta-nsmc`. Add the link here after running it.
+
+![Baseline vs fine-tuned models](images/model_comparison.png)
 
 ## Data · 데이터
 
@@ -57,18 +65,24 @@ KLUE-RoBERTa 테스트 오류 50개를 무작위로 뽑아(시드 42) 하나씩 
 | Sarcasm · 반어 | 2 | `다세포소녀가 이렇게 재밌을줄이야` ("who knew it would be THIS fun") |
 | Negation · 부정 표현 | 1 | `보고 또 봐도 안지겨운` ("never gets boring") |
 
+![Error categories](images/error_categories.png)
+
 **What this shows.** About half of the remaining errors (24 of 50) are not really model mistakes: the review has no opinion, is about something other than the movie, or carries the wrong label. NSMC labels come from star ratings, and Naver required at least 10 characters, so some reviews are filler (`짱10자이다디디ㅏㅇㅇ`). The real failures (16 of 50) are mixed reviews, informal slang, and sarcasm, plus 10 that need outside context. These are the hard parts of Korean review text, and the reason a model pretrained on informal comments (KcELECTRA) is the natural next experiment.
 
 **정리.** 남은 오류의 약 절반(50개 중 24개)은 사실 모델의 실수가 아니에요. 의견이 없거나, 영화와 상관없거나, 라벨이 틀렸어요. NSMC 라벨은 별점에서 왔고 네이버는 최소 10자를 요구해서, 글자 수를 채우려는 리뷰도 있어요. 진짜 실패(50개 중 16개)는 섞인 감정, 신조어, 반어이고, 10개는 외부 맥락이 필요해요. 한국어 리뷰에서 가장 어려운 부분이라서, 구어체 댓글로 사전 학습한 KcELECTRA가 자연스러운 다음 실험이에요.
 
-## Run it · 실행 방법
+## How to run · 실행 방법
 
-Baseline (any laptop, about 1 minute):
+Baseline and figures (any laptop, a few minutes, no GPU):
 
 ```bash
+git clone https://github.com/euvrain/hangul-sentiment.git
+cd hangul-sentiment
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.data
-python -m src.baseline
+python -m src.data       # downloads NSMC into data/
+python -m src.baseline   # TF-IDF + logistic regression, writes results/baseline.json
+python -m src.figures    # redraws images/ from results/
 ```
 
 Fine-tuning needs a GPU. Open [`notebooks/colab_finetune.ipynb`](notebooks/colab_finetune.ipynb) in Google Colab, pick a T4 runtime, and Run all. Or on any GPU machine:
@@ -79,6 +93,16 @@ python -m src.train --model klue/bert-base
 python -m src.evaluate --compare
 ```
 
+## Requirements · 요구 사항
+
+Python 3.10+. `requirements.txt` pins the versions I verified for the data pipeline, baseline and figures. `torch`, `transformers` and `accelerate` are listed with minimum versions only, because the Colab run didn't record exact versions (TODO: pin them from the next Colab run with `pip freeze`).
+
+## What I would do next · 다음 단계
+
+- Publish the model to Hugging Face and add the link above.
+- Fine-tune KcELECTRA, which was pretrained on informal Korean comments, to target the slang and mixed-sentiment errors.
+- Relabel the 7 label-noise reviews to estimate how much of the remaining error is in the labels rather than the model.
+
 ## Repo layout · 구조
 
 ```
@@ -88,5 +112,8 @@ src/train.py       fine-tune any Hugging Face encoder
 src/evaluate.py    test metrics, latency, error files, comparison table
 src/metrics.py     shared scoring so every model is measured the same way
 notebooks/         Colab notebook that runs everything end to end
+src/figures.py     README figures from results/
 results/           metrics JSON, comparison table, error samples
+images/            figures used in this README
+MODEL_CARD.md      model card for the fine-tuned KLUE-RoBERTa
 ```
